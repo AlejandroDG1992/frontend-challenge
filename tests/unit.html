@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Unit tests</title>
+    <style>body{font-family:system-ui;padding:1rem} .ok{color:green} .fail{color:red}</style>
+  </head>
+  <body>
+    <h1>Unit tests</h1>
+    <div id="results"></div>
+    <script type="module">
+      import { escapeHtml, uuid, sortDocuments } from '/src/utils.ts'
+
+      const results = document.getElementById('results')
+      function ok(msg){ const d=document.createElement('div'); d.innerHTML=`<span class="ok">OK</span> ${msg}`; results.appendChild(d); console.log('OK',msg)}
+      function fail(msg){ const d=document.createElement('div'); d.innerHTML=`<span class="fail">FAIL</span> ${msg}`; results.appendChild(d); console.error('FAIL',msg)}
+
+      try {
+        const r = escapeHtml('<b>&')
+        if (r === '&lt;b&gt;&amp;') ok('escapeHtml escapes special chars')
+        else fail('escapeHtml wrong result: '+r)
+      } catch (e) { fail('escapeHtml threw '+e) }
+
+      try {
+        const u = uuid()
+        if (/^[0-9a-f-]{36}$/.test(u)) ok('uuid format ok')
+        else fail('uuid format bad: '+u)
+      } catch (e) { fail('uuid threw '+e) }
+
+      try {
+        const docs = [
+          { ID:'1', Title:'b', Version:'1.0', CreatedAt:'2020-01-02T00:00:00Z', UpdatedAt:'', Attachments:[], Contributors:[] },
+          { ID:'2', Title:'a', Version:'1.0', CreatedAt:'2020-01-01T00:00:00Z', UpdatedAt:'', Attachments:[], Contributors:[] }
+        ]
+        const byName = sortDocuments(docs, 'Title', true)
+        if (byName[0].Title === 'a') ok('sort by Title asc')
+        else fail('sort by Title asc failed')
+
+        const byDateDesc = sortDocuments(docs, 'CreatedAt', false)
+        if (byDateDesc[0].CreatedAt === '2020-01-02T00:00:00Z') ok('sort by CreatedAt desc')
+        else fail('sort by CreatedAt desc failed')
+      } catch (e) { fail('sortDocuments threw '+e) }
+
+    </script>
+  </body>
+</html>

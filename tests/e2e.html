@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>E2E tests</title>
+    <style>body{font-family:system-ui;padding:1rem} .ok{color:green} .fail{color:red}</style>
+  </head>
+  <body>
+    <h1>E2E tests</h1>
+    <div id="results"></div>
+    <script type="module">
+      await import('/src/main.ts')
+
+      const results = document.getElementById('results')
+      function ok(msg){ const d=document.createElement('div'); d.innerHTML=`<span class="ok">OK</span> ${msg}`; results.appendChild(d); console.log('OK',msg)}
+      function fail(msg){ const d=document.createElement('div'); d.innerHTML=`<span class="fail">FAIL</span> ${msg}`; results.appendChild(d); console.error('FAIL',msg)}
+
+      try {
+        const fake = {
+          Timestamp: new Date().toISOString(),
+          UserID: 'u1',
+          UserName: 'E2E Tester',
+          DocumentID: 'doc-e2e',
+          DocumentTitle: 'E2E Notified Doc'
+        }
+        ;(window).__appTest.notify(fake)
+        await new Promise(r=>setTimeout(r,200))
+        const toast = document.querySelector('.toast')
+        if (toast) ok('toast shown on notification')
+        else fail('toast not shown')
+      } catch(e){ fail('notify failed: '+e) }
+
+    </script>
+  </body>
+</html>
